@@ -1,0 +1,64 @@
+
+<?php
+
+require_once "db.php";
+
+header("Content-Type: application/json");
+
+$tag = $_GET["tag"] ?? "All";
+$search = $_GET["search"] ?? "";
+
+$searchTerm = "%" . $search . "%";
+
+$sql = "SELECT * FROM products
+        WHERE (filter_tag = ? OR ? = 'All')
+        AND name LIKE ?
+        ORDER BY id";
+
+$stmt = $conn->prepare($sql);
+
+$stmt->bind_param("sss", $tag, $tag, $searchTerm);
+
+$stmt->execute();
+
+$result = $stmt->get_result();
+
+$html = "";
+$count = 0;
+
+while ($product = $result->fetch_assoc()) {
+
+    $name = htmlspecialchars($product["name"]);
+    $category = htmlspecialchars($product["category"]);
+    $image = htmlspecialchars($product["image_url"]);
+    $price = number_format($product["price"], 2);
+
+    $html .= "
+        <article class='product-card'>
+            <div class='product-image'>
+                <img src='$image' alt='$name'>
+            </div>
+
+            <p class='category'>$category</p>
+            <h3>$name</h3>
+            <p class='price'>€$price</p>
+        </article>
+    ";
+
+    $count++;
+}
+
+if ($count === 0) {
+    $html = "<p>No matching products found.</p>";
+}
+
+echo json_encode([
+    "status" => "success",
+    "html" => $html,
+    "count" => $count
+]);
+
+$stmt->close();
+$conn->close();
+
+?>
