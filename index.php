@@ -1,4 +1,9 @@
 
+<?php
+session_start();
+
+$cartCount = array_sum($_SESSION["cart"] ?? []);
+?>
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -6,6 +11,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>KorporateChikka | Shop</title>
     <link rel="stylesheet" href="css/style.css">
+    <link rel="icon" type="image/svg+xml" href="images/favicon.svg">
 </head>
 <body>
 
@@ -16,7 +22,9 @@
             <a href="index.php">Shop</a>
             <span>Lookbooks</span>
             <span>Account</span>
-            <span>Bag (0)</span>
+  <button id="cart-count" class="bag-button">
+    Bag (<?php echo $cartCount; ?>)
+</button>
         </nav>
     </header>
 
@@ -70,7 +78,12 @@
         KorporateChikka. | Your career. Your wardrobe.
     </footer>
 
-    <script src="javascript/shop.js"></script>
+   <div id="cart-panel" hidden>
+    <button type="button" id="close-cart">Close ×</button>
+    <div id="cart-content"></div>
+</div>
+
+<script src="javascript/shop.js"></script>
 
 </body>
 </html>

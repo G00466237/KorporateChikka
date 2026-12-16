@@ -161,3 +161,51 @@ footer {
         gap: 12px;
     }
 }
+.add-to-cart {
+    width: 100%;
+    padding: 12px;
+    background: #202020;
+    color: white;
+    border: none;
+    cursor: pointer;
+    font-size: 12px;
+}
+
+.add-to-cart:hover {
+    background: #555;
+}
+
+.bag-button {
+    background: none;
+    border: none;
+    cursor: pointer;
+    font: inherit;
+}
+
+#cart-panel {
+    position: fixed;
+    top: 0;
+    right: 0;
+    width: 340px;
+    max-width: 90vw;
+    height: 100vh;
+    box-sizing: border-box;
+    background: white;
+    padding: 25px;
+    box-shadow: -5px 0 20px #0002;
+    z-index: 1000;
+    overflow-y: auto;
+}
+
+.cart-item {
+    border-bottom: 1px solid #ddd;
+    padding: 15px 0;
+}
+
+#close-cart {
+    background: #222;
+    color: white;
+    padding: 10px 15px;
+    border: none;
+    cursor: pointer;
+}

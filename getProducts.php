@@ -32,7 +32,7 @@ while ($product = $result->fetch_assoc()) {
     $category = htmlspecialchars($product["category"]);
     $image = htmlspecialchars($product["image_url"]);
     $price = number_format($product["price"], 2);
-
+     $id = (int) $product["id"];
     $html .= "
         <article class='product-card'>
             <div class='product-image'>
@@ -42,6 +42,9 @@ while ($product = $result->fetch_assoc()) {
             <p class='category'>$category</p>
             <h3>$name</h3>
             <p class='price'>€$price</p>
+            <button class='add-to-cart' data-id='$id'>
+    Add to Basket
+</button>
         </article>
     ";
 
