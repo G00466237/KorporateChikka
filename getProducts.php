@@ -35,12 +35,12 @@ while ($product = $result->fetch_assoc()) {
      $id = (int) $product["id"];
     $html .= "
         <article class='product-card'>
-            <div class='product-image'>
-                <img src='$image' alt='$name'>
-            </div>
+        <div class='product-image view-product' data-id='$id'>
+    <img src='$image' alt='$name'>
+</div>
 
-            <p class='category'>$category</p>
-            <h3>$name</h3>
+<p class='category'>$category</p>
+<h3 class='view-product' data-id='$id'>$name</h3>
             <p class='price'>€$price</p>
             <button class='add-to-cart' data-id='$id'>
     Add to Basket

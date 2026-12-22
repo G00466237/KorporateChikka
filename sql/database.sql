@@ -26,3 +26,12 @@ VALUES
 ('Black Midi Skirt', 'Versatile office wardrobe essential.', 22.99, 'images/skirt.jpg', 'Skirts', 'Internship'),
 
 ('Cream Oversized Blazer', 'Relaxed tailoring for everyday office wear.', 44.99, 'images/cream-blazer.jpg', 'Blazers', 'Corporate Sleek');
+
+
+CREATE TABLE IF NOT EXISTS users (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    username VARCHAR(50) NOT NULL UNIQUE,
+    email VARCHAR(191) NOT NULL UNIQUE,
+    password VARCHAR(255) NOT NULL,
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+);

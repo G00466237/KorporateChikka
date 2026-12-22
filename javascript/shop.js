@@ -1,4 +1,4 @@
-
+console.log("Shop JS loaded");
 let selectedTag = "All";
 
 async function loadProducts() {
@@ -59,8 +59,7 @@ document.getElementById("search")
 
 loadProducts();
 
-document.getElementById("product-grid")
-    .addEventListener("click", async function (event) {
+document.addEventListener("click", async function (event) {
 
     const button = event.target.closest(".add-to-cart");
 
@@ -147,4 +146,231 @@ document.getElementById("close-cart")
     } catch (error) {
         alert("Unable to remove product.");
     }
+});
+
+
+document.getElementById("product-grid")
+    .addEventListener("click", async function (event) {
+
+    const product = event.target.closest(".view-product");
+
+    if (!product) return;
+
+    console.log("Product clicked:", product.dataset.id);
+
+    try {
+
+        const response = await fetch(
+            "getProduct.php?id=" + encodeURIComponent(product.dataset.id)
+        );
+
+        const data = await response.json();
+
+        if (data.status === "success") {
+
+            const item = data.product;
+
+            const details = document.getElementById("product-details");
+
+            details.replaceChildren();
+
+            const image = document.createElement("img");
+            image.src = item.image_url;
+            image.alt = item.name;
+
+            const name = document.createElement("h2");
+            name.textContent = item.name;
+
+            const description = document.createElement("p");
+            description.textContent = item.description;
+
+            const price = document.createElement("p");
+            price.textContent = "€" + item.price;
+
+           const button = document.createElement("button");
+
+button.className = "add-to-cart";
+button.dataset.id = item.id;
+button.textContent = "Add to Basket";
+
+details.append(image, name, description, price, button);
+
+            document.getElementById("product-panel")
+                .hidden = false;
+        }
+
+    } catch (error) {
+        console.error(error);
+    }
+});
+
+document.getElementById("close-product")
+    .addEventListener("click", function () {
+
+    document.getElementById("product-panel").hidden = true;
+
+});
+
+
+// Open account panel
+document.getElementById("account-button")
+    .addEventListener("click", function () {
+
+    document.getElementById("account-panel").hidden = false;
+
+});
+
+// Close account panel
+document.getElementById("close-account")
+    .addEventListener("click", function () {
+
+    document.getElementById("account-panel").hidden = true;
+
+});
+
+// Register a new user
+document.getElementById("register-form")
+    .addEventListener("submit", async function (event) {
+
+    event.preventDefault();
+
+    const formData = new FormData(this);
+
+    const message = document.getElementById("register-message");
+
+    try {
+
+        const response = await fetch("register.php", {
+            method: "POST",
+            body: formData
+        });
+
+        const data = await response.json();
+
+        message.textContent = data.message;
+
+        if (data.status === "success") {
+
+            message.style.color = "green";
+
+            this.reset();
+
+        } else {
+
+            message.style.color = "red";
+
+        }
+
+    } catch (error) {
+
+        message.textContent = "Something went wrong.";
+        message.style.color = "red";
+
+        console.error(error);
+    }
+
+});
+
+// Switch between login and registration
+
+function showAccountSection(section) {
+
+    document.getElementById("login-section").hidden
+        = section !== "login";
+
+    document.getElementById("register-section").hidden
+        = section !== "register";
+
+    document.getElementById("logged-in-section").hidden
+        = section !== "logged-in";
+}
+
+document.getElementById("show-register")
+    .addEventListener("click", function () {
+
+    showAccountSection("register");
+});
+
+document.getElementById("show-login")
+    .addEventListener("click", function () {
+
+    showAccountSection("login");
+});
+
+// Login
+
+document.getElementById("login-form")
+    .addEventListener("submit", async function (event) {
+
+    event.preventDefault();
+
+    const formData = new FormData(this);
+
+    const message = document.getElementById("login-message");
+
+    try {
+
+        const response = await fetch("login.php", {
+            method: "POST",
+            body: formData
+        });
+
+        const data = await response.json();
+
+        if (data.status === "success") {
+
+            document.getElementById("welcome-message")
+                .textContent = "Welcome, " + data.username;
+
+            document.getElementById("account-button")
+                .textContent = data.username;
+
+            showAccountSection("logged-in");
+
+            message.textContent = "";
+
+            this.reset();
+
+        } else {
+
+            message.textContent = data.message;
+            message.style.color = "red";
+
+        }
+
+    } catch (error) {
+
+        message.textContent = "Unable to log in.";
+
+        console.error(error);
+    }
+
+});
+
+// Logout
+
+document.getElementById("logout-button")
+    .addEventListener("click", async function () {
+
+    try {
+
+        const response = await fetch("logout.php", {
+            method: "POST"
+        });
+
+        const data = await response.json();
+
+        if (data.status === "success") {
+
+            document.getElementById("account-button")
+                .textContent = "Account";
+
+            showAccountSection("login");
+        }
+
+    } catch (error) {
+
+        console.error(error);
+    }
+
 });

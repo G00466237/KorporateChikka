@@ -209,3 +209,170 @@ footer {
     border: none;
     cursor: pointer;
 }
+.view-product {
+    cursor: pointer;
+}
+
+#product-panel[hidden] {
+    display: none;
+}
+
+#product-panel {
+    position: fixed;
+    top: 0;
+    right: 0;
+    width: 420px;
+    max-width: 100%;
+    height: 100vh;
+    background: white;
+    padding: 30px;
+    box-sizing: border-box;
+    z-index: 1000;
+    overflow-y: auto;
+    box-shadow: -5px 0 25px rgba(0, 0, 0, 0.15);
+}
+
+#product-details img {
+    width: 100%;
+    max-height: 400px;
+    object-fit: contain;
+}
+
+#product-details h2 {
+    margin-top: 20px;
+}
+
+#close-product {
+    display: block;
+    margin-left: auto;
+    margin-bottom: 20px;
+    cursor: pointer;
+}
+#product-details .add-to-cart {
+    width: 100%;
+    padding: 14px;
+    margin-top: 20px;
+    background: #202020;
+    color: white;
+    border: none;
+    cursor: pointer;
+}
+
+#close-product {
+    background: transparent;
+    border: none;
+    font-size: 14px;
+    cursor: pointer;
+}
+
+#account-button {
+    background: none;
+    border: none;
+    padding: 0;
+    font: inherit;
+    color: inherit;
+    cursor: pointer;
+}
+
+#account-button:hover {
+    text-decoration: underline;
+}
+#account-panel[hidden] {
+    display: none;
+}
+
+#account-panel {
+    position: fixed;
+    top: 0;
+    right: 0;
+    width: 420px;
+    max-width: 100%;
+    height: 100vh;
+    background: #fff;
+    padding: 30px;
+    box-sizing: border-box;
+    z-index: 1100;
+    overflow-y: auto;
+    box-shadow: -5px 0 25px rgba(0, 0, 0, 0.15);
+}
+
+#close-account {
+    display: block;
+    margin-left: auto;
+    margin-bottom: 30px;
+    background: none;
+    border: none;
+    cursor: pointer;
+}
+
+#account-panel h2 {
+    font-size: 24px;
+    font-weight: 400;
+    margin-bottom: 25px;
+}
+
+#account-panel form {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+}
+
+#account-panel input {
+    width: 100%;
+    padding: 12px;
+    border: 1px solid #ccc;
+    box-sizing: border-box;
+    font: inherit;
+}
+
+#account-panel label {
+    font-size: 13px;
+}
+
+#account-panel button[type="submit"] {
+    background: #202020;
+    color: white;
+    padding: 14px;
+    border: none;
+    margin-top: 15px;
+    cursor: pointer;
+}
+
+#register-message {
+    font-size: 14px;
+    margin-top: 15px;
+}
+
+#account-panel [hidden] {
+    display: none;
+}
+
+.account-switch {
+    margin-top: 25px;
+    font-size: 13px;
+    text-align: center;
+}
+
+.account-switch button {
+    background: none;
+    border: none;
+    padding: 0;
+    font: inherit;
+    text-decoration: underline;
+    cursor: pointer;
+}
+
+#logout-button {
+    width: 100%;
+    padding: 14px;
+    background: #202020;
+    color: white;
+    border: none;
+    margin-top: 20px;
+    cursor: pointer;
+}
+
+#login-message {
+    font-size: 14px;
+    margin-top: 15px;
+}
