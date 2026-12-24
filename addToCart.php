@@ -1,35 +1,22 @@
 <?php
-
 session_start();
-
 require_once "db.php";
-
+require_once "cartHelper.php";
 header("Content-Type: application/json");
-
-$id = filter_input(INPUT_POST, "id", FILTER_VALIDATE_INT);
-
-if (!$id || $id < 1) {
-    echo json_encode(["status" => "error"]);
+$id = filter_input(INPUT_POST, "variant_id", FILTER_VALIDATE_INT);
+$quantity = filter_input(INPUT_POST, "quantity", FILTER_VALIDATE_INT);
+if ($_SERVER["REQUEST_METHOD"] !== "POST" || !$id || $id < 1 || !$quantity || $quantity < 1) {
+    echo json_encode(["status" => "error", "message" => "Select a size and quantity."]);
     exit;
 }
-
-$stmt = $conn->prepare("SELECT id FROM products WHERE id = ?");
+$stmt = $conn->prepare("SELECT stock FROM product_variants WHERE id = ?");
 $stmt->bind_param("i", $id);
 $stmt->execute();
-
-if ($stmt->get_result()->num_rows === 0) {
-    echo json_encode(["status" => "error"]);
+$variant = $stmt->get_result()->fetch_assoc();
+$current = $_SESSION["variant_cart"][$id] ?? 0;
+if (!$variant || $quantity > (int)$variant["stock"] - $current) {
+    echo json_encode(["status" => "error", "message" => "Not enough stock for this selection."]);
     exit;
 }
-
-if (!isset($_SESSION["cart"])) {
-    $_SESSION["cart"] = [];
-}
-
-$_SESSION["cart"][$id] =
-    ($_SESSION["cart"][$id] ?? 0) + 1;
-
-echo json_encode([
-    "status" => "success",
-    "count" => array_sum($_SESSION["cart"])
-]);
+$_SESSION["variant_cart"][$id] = $current + $quantity;
+echo json_encode(["status" => "success", "count" => getCartCount()]);

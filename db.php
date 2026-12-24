@@ -1,9 +1,9 @@
 
 <?php
 
-$host = "localhost";
+$host = "localhost:8889";
 $username = "root";
-$password = "";
+$password = "root";
 $database = "korporatechikka";
 
 $conn = new mysqli($host, $username, $password, $database);

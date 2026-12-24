@@ -1,0 +1,4 @@
+ALTER TABLE order_items
+    ADD COLUMN variant_id INT NULL,
+    ADD COLUMN colour VARCHAR(50) NULL,
+    ADD COLUMN size VARCHAR(20) NULL;
