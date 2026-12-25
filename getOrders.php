@@ -30,7 +30,7 @@ $orders = $stmt->get_result();
 echo "<h2>My Orders</h2>";
 
 if ($orders->num_rows === 0) {
-    echo "<p>You haven't placed any orders yet.</p>";
+    echo "<p class='account-empty'>You haven't placed any orders yet.</p>";
     $stmt->close();
     $conn->close();
     exit;

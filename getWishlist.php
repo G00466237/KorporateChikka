@@ -30,7 +30,7 @@ $result = $stmt->get_result();
 echo "<h2>Saved Pieces</h2>";
 
 if ($result->num_rows === 0) {
-    echo "<p>Your curated collection starts here.</p>";
+    echo "<p class='account-empty'>Your curated collection starts here.</p>";
     echo "<p>Tap the heart on any product to save it.</p>";
 }
 

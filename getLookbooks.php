@@ -6,14 +6,15 @@ header("Content-Type: text/html; charset=UTF-8");
 
 $result = $conn->query(
     "SELECT bundles.* FROM bundles
-     ORDER BY bundles.id"
+     ORDER BY CASE bundles.id WHEN 2 THEN 1 WHEN 1 THEN 2 WHEN 3 THEN 3 ELSE 4 END, bundles.id"
 );
 
 $stmt = $conn->prepare(
     "SELECT products.*, bundle_items.quantity
      FROM bundle_items
      JOIN products ON products.id = bundle_items.product_id
-     WHERE bundle_items.bundle_id = ?"
+     WHERE bundle_items.bundle_id = ?
+      ORDER BY CASE products.category WHEN 'Tops' THEN 1 WHEN 'Trousers' THEN 2 WHEN 'Shoes' THEN 3 ELSE 4 END, products.id"
 );
 
 if ($result->num_rows === 0) {
@@ -55,9 +56,9 @@ while ($bundle = $result->fetch_assoc()) {
 
                 <p class='lookbook-description'>$description</p>
 
-                <details class='lookbook-pieces'>
-
-                    <summary>Discover the pieces</summary>
+                <p class='lookbook-recreate'>Recreate the look</p>
+                <p class='lookbook-note'>Shop our selection of similar pieces inspired by this outfit.</p>
+                <div class='lookbook-pieces'>
     ";
 
     $stmt->bind_param("i", $id);
@@ -101,7 +102,7 @@ while ($bundle = $result->fetch_assoc()) {
     }
 
     echo "
-                </details>
+                </div>
             </div>
         </article>
     ";

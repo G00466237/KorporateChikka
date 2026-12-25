@@ -364,3 +364,74 @@ UPDATE products SET colour_family='tailored-blazer', name='The Tailored Blazer' 
 UPDATE products SET colour_family='tailored-trousers', name='The Tailored Trouser' WHERE id IN (2,9,10,11);
 DELETE FROM product_variants WHERE product_id=1 AND colour IN ('Oatmeal','Chocolate');
 COMMIT;
+
+USE korporatechikka;
+CREATE TABLE IF NOT EXISTS inspiration_images (
+ id INT PRIMARY KEY,
+ image_url VARCHAR(255) NOT NULL,
+ sort_order INT NOT NULL
+) ENGINE=InnoDB;
+CREATE TABLE IF NOT EXISTS saved_inspiration (
+ user_id INT NOT NULL,
+ inspiration_id INT NOT NULL,
+ created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+ PRIMARY KEY (user_id, inspiration_id),
+ FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE,
+ FOREIGN KEY (inspiration_id) REFERENCES inspiration_images(id) ON DELETE CASCADE
+) ENGINE=InnoDB;
+INSERT INTO inspiration_images (id,image_url,sort_order) VALUES
+(1,'images/inspiration/1.jpg',1),
+(2,'images/inspiration/2.jpg',2),
+(3,'images/inspiration/3.jpg',3),
+(4,'images/inspiration/4.jpg',4),
+(5,'images/inspiration/5.jpg',5),
+(6,'images/inspiration/6.jpg',6),
+(7,'images/inspiration/7.jpg',7),
+(8,'images/inspiration/8.jpg',8),
+(9,'images/inspiration/9.jpg',9),
+(10,'images/inspiration/10.jpg',10),
+(11,'images/inspiration/11.jpg',11),
+(12,'images/inspiration/12.jpg',12),
+(13,'images/inspiration/13.jpg',13),
+(14,'images/inspiration/14.jpg',14),
+(15,'images/inspiration/15.jpg',15),
+(16,'images/inspiration/16.jpg',16),
+(17,'images/inspiration/17.jpg',17),
+(18,'images/inspiration/18.jpg',18),
+(19,'images/inspiration/19.jpg',19),
+(20,'images/inspiration/20.jpg',20),
+(21,'images/inspiration/21.jpg',21),
+(22,'images/inspiration/22.jpg',22),
+(23,'images/inspiration/23.jpg',23),
+(24,'images/inspiration/24.jpg',24)
+ON DUPLICATE KEY UPDATE image_url=VALUES(image_url), sort_order=VALUES(sort_order);
+
+USE korporatechikka;
+START TRANSACTION;
+INSERT INTO products (id,name,description,price,image_url,category,filter_tag) VALUES (23,'Striped Polo Sweater','A relaxed striped knit with a polo collar.',29.99,'images/look-internship1.jpg','Tops','Internship') ON DUPLICATE KEY UPDATE name=VALUES(name),description=VALUES(description),price=VALUES(price),image_url=VALUES(image_url),category=VALUES(category),filter_tag=VALUES(filter_tag);
+INSERT INTO product_variants (product_id,colour,colour_hex,size,stock,image_url) VALUES (23,'Brown Stripe','#654638','XS',5,'images/look-internship1.jpg') ON DUPLICATE KEY UPDATE image_url=VALUES(image_url);
+INSERT INTO product_variants (product_id,colour,colour_hex,size,stock,image_url) VALUES (23,'Brown Stripe','#654638','S',10,'images/look-internship1.jpg') ON DUPLICATE KEY UPDATE image_url=VALUES(image_url);
+INSERT INTO product_variants (product_id,colour,colour_hex,size,stock,image_url) VALUES (23,'Brown Stripe','#654638','M',12,'images/look-internship1.jpg') ON DUPLICATE KEY UPDATE image_url=VALUES(image_url);
+INSERT INTO product_variants (product_id,colour,colour_hex,size,stock,image_url) VALUES (23,'Brown Stripe','#654638','L',8,'images/look-internship1.jpg') ON DUPLICATE KEY UPDATE image_url=VALUES(image_url);
+INSERT INTO product_variants (product_id,colour,colour_hex,size,stock,image_url) VALUES (23,'Brown Stripe','#654638','XL',4,'images/look-internship1.jpg') ON DUPLICATE KEY UPDATE image_url=VALUES(image_url);
+INSERT INTO product_images (product_id,image_url,sort_order) VALUES (23,'images/look-internship1.jpg',0) ON DUPLICATE KEY UPDATE image_url=VALUES(image_url);
+INSERT INTO products (id,name,description,price,image_url,category,filter_tag) VALUES (24,'Contrast Collar Knit Top','A fitted navy knit with a contrasting blue collar.',24.99,'images/look-interview1.jpg','Tops','Interview') ON DUPLICATE KEY UPDATE name=VALUES(name),description=VALUES(description),price=VALUES(price),image_url=VALUES(image_url),category=VALUES(category),filter_tag=VALUES(filter_tag);
+INSERT INTO product_variants (product_id,colour,colour_hex,size,stock,image_url) VALUES (24,'Navy','#18243C','XS',5,'images/look-interview1.jpg') ON DUPLICATE KEY UPDATE image_url=VALUES(image_url);
+INSERT INTO product_variants (product_id,colour,colour_hex,size,stock,image_url) VALUES (24,'Navy','#18243C','S',10,'images/look-interview1.jpg') ON DUPLICATE KEY UPDATE image_url=VALUES(image_url);
+INSERT INTO product_variants (product_id,colour,colour_hex,size,stock,image_url) VALUES (24,'Navy','#18243C','M',12,'images/look-interview1.jpg') ON DUPLICATE KEY UPDATE image_url=VALUES(image_url);
+INSERT INTO product_variants (product_id,colour,colour_hex,size,stock,image_url) VALUES (24,'Navy','#18243C','L',8,'images/look-interview1.jpg') ON DUPLICATE KEY UPDATE image_url=VALUES(image_url);
+INSERT INTO product_variants (product_id,colour,colour_hex,size,stock,image_url) VALUES (24,'Navy','#18243C','XL',4,'images/look-interview1.jpg') ON DUPLICATE KEY UPDATE image_url=VALUES(image_url);
+INSERT INTO product_images (product_id,image_url,sort_order) VALUES (24,'images/look-interview1.jpg',0) ON DUPLICATE KEY UPDATE image_url=VALUES(image_url);
+INSERT INTO products (id,name,description,price,image_url,category,filter_tag) VALUES (25,'Ribbed Polo Shirt','A black short-sleeved polo with understated texture.',24.99,'images/look-corporate1.jpg','Tops','Corporate Sleek') ON DUPLICATE KEY UPDATE name=VALUES(name),description=VALUES(description),price=VALUES(price),image_url=VALUES(image_url),category=VALUES(category),filter_tag=VALUES(filter_tag);
+INSERT INTO product_variants (product_id,colour,colour_hex,size,stock,image_url) VALUES (25,'Black','#242424','XS',5,'images/look-corporate1.jpg') ON DUPLICATE KEY UPDATE image_url=VALUES(image_url);
+INSERT INTO product_variants (product_id,colour,colour_hex,size,stock,image_url) VALUES (25,'Black','#242424','S',10,'images/look-corporate1.jpg') ON DUPLICATE KEY UPDATE image_url=VALUES(image_url);
+INSERT INTO product_variants (product_id,colour,colour_hex,size,stock,image_url) VALUES (25,'Black','#242424','M',12,'images/look-corporate1.jpg') ON DUPLICATE KEY UPDATE image_url=VALUES(image_url);
+INSERT INTO product_variants (product_id,colour,colour_hex,size,stock,image_url) VALUES (25,'Black','#242424','L',8,'images/look-corporate1.jpg') ON DUPLICATE KEY UPDATE image_url=VALUES(image_url);
+INSERT INTO product_variants (product_id,colour,colour_hex,size,stock,image_url) VALUES (25,'Black','#242424','XL',4,'images/look-corporate1.jpg') ON DUPLICATE KEY UPDATE image_url=VALUES(image_url);
+INSERT INTO product_images (product_id,image_url,sort_order) VALUES (25,'images/look-corporate1.jpg',0) ON DUPLICATE KEY UPDATE image_url=VALUES(image_url);
+UPDATE bundles SET description='Relaxed sophistication for the beginning of your career.' WHERE id=2;
+UPDATE bundles SET description='A polished combination of clean lines and modern knitwear.' WHERE id=1;
+UPDATE bundles SET description='Understated monochrome dressing for the modern working wardrobe.' WHERE id=3;
+DELETE FROM bundle_items WHERE bundle_id IN (1,2,3);
+INSERT INTO bundle_items (bundle_id,product_id,quantity) VALUES (2,23,1),(2,2,1),(2,17,1),(1,24,1),(1,2,1),(1,19,1),(3,25,1),(3,2,1),(3,17,1),(3,22,1);
+COMMIT;

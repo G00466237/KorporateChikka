@@ -8,7 +8,7 @@ require_once "cartHelper.php";
 header("Content-Type: text/html; charset=UTF-8");
 header("Cache-Control: no-store");
 
-echo "<h2>Your Shopping Bag</h2>";
+
 
 try {
 
@@ -21,10 +21,11 @@ try {
 }
 
 if (empty($cart["products"]) && empty($cart["bundles"])) {
-    echo "<p>Your bag is empty.</p>";
+    echo "<div class='bag-empty'><h3>Your bag is empty.</h3><p>Discover pieces for your next chapter.</p><button type='button' class='bag-continue'>Continue shopping</button></div>";
     exit;
 }
 
+echo "<p class='bag-count'>" . getCartCount() . " items in your bag</p><div class='bag-items'>";
 foreach ($cart["products"] as $product) {
 
     $id = (int) $product["variant_id"];
@@ -42,15 +43,14 @@ foreach ($cart["products"] as $product) {
             <img src='$image' alt='$name'>
 
             <div class='cart-item-details'>
-                <h3>$name</h3>
+                <div class='bag-item-heading'><h3>$name</h3><strong>€$subtotal</strong></div>
                 <p>$colour · Size $size</p>
-                <p>$availability</p>
-                <p>Quantity: $quantity</p>
-                <p>€$subtotal</p>
+                <p class='bag-stock'>$availability</p>
+                <div class='bag-item-actions'><div class='bag-quantity'><button type='button' class='bag-adjust' data-id='$id' data-delta='-1' " . ($quantity <= 1 ? "disabled" : "") . ">−</button><span>$quantity</span><button type='button' class='bag-adjust' data-id='$id' data-delta='1' " . ($quantity >= $product["stock"] ? "disabled" : "") . ">+</button></div>
 
                 <button class='remove-item' data-id='$id'>
                     Remove
-                </button>
+                </button></div>
             </div>
 
         </div>
@@ -107,6 +107,7 @@ foreach ($cart["bundles"] as $bundle) {
     ";
 }
 
+echo "</div><div class='bag-summary'>";
 if ($cart["savings"] > 0) {
 
     echo "<p class='bundle-savings'>Total savings: €"
@@ -114,34 +115,14 @@ if ($cart["savings"] > 0) {
         . "</p>";
 }
 
-echo "<h3>Total: €" . number_format($cart["total"], 2) . "</h3>";
+echo "<div class='bag-total'><span>Subtotal</span><strong>€" . number_format($cart["total"], 2) . "</strong></div><p class='bag-delivery'>Complimentary delivery within Ireland.</p>";
 
 if (!isset($_SESSION["user_id"])) {
-    echo "<p>Please sign in to complete your order.</p>";
+    echo "<button type='button' id='bag-sign-in'>Sign in to checkout</button>";
 } else {
-    if (empty($_SESSION["checkout_token"])) {
-        $_SESSION["checkout_token"] = bin2hex(random_bytes(32));
-    }
-    $token = htmlspecialchars($_SESSION["checkout_token"], ENT_QUOTES, "UTF-8");
-    echo "<button type='button' id='checkout-button' aria-expanded='false'>Checkout</button>
-    <form id='checkout-form' hidden>
-        <h3>Delivery information</h3>
-        <input type='hidden' name='checkout_token' value='$token'>
-        <p><label>Full name <input name='full_name' autocomplete='name' required maxlength='100'></label></p>
-        <p><label>Email address <input type='email' name='email' autocomplete='email' required maxlength='191'></label></p>
-        <p><label>Street address <input name='address' autocomplete='street-address' required maxlength='200'></label></p>
-        <p><label>Town / City <input name='city' autocomplete='address-level2' required maxlength='100'></label></p>
-        <p><label>Eircode <input name='eircode' autocomplete='postal-code' required maxlength='8'></label></p>
-        <p>Delivery: Ireland · Free</p>
-        <fieldset><legend>Payment method</legend>
-            <p><label><input type='radio' name='payment' value='card' required> Card payment (simulated)</label></p>
-            <p><label><input type='radio' name='payment' value='delivery'> Cash on delivery (simulated)</label></p>
-        </fieldset>
-        <p>No real payment is collected.</p>
-        <button type='submit'>Place Order</button>
-    </form>";
+    echo "<button type='button' id='checkout-button'>Proceed to checkout</button>";
 }
-echo "<p id='checkout-message' role='status'></p>";
+echo "<p id='checkout-message' role='status'></p><button type='button' class='bag-continue'>Continue shopping</button></div>";
 
 $conn->close();
 ?>

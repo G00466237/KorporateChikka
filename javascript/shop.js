@@ -235,14 +235,19 @@ async function openProduct(id) {
         updateGallery(item.image_url);
         const variantControls = renderProductVariants(data.variants || [], image, item, data.colour_family || [], updateGallery);
 
-details.append(
-    gallery,
-    name,
-    description,
-    price,
-    variantControls,
-    button
-);
+        const information = document.createElement("div");
+        information.className = "kc-product-information";
+        const eyebrow = document.createElement("p");
+        eyebrow.className = "eyebrow";
+        eyebrow.textContent = "THE COLLECTION / " + item.category;
+        price.className = "kc-detail-price";
+        const disclosure = document.createElement("details");
+        disclosure.className = "kc-product-disclosure";
+        const summary = document.createElement("summary");
+        summary.textContent = "Product details";
+        disclosure.append(summary, description);
+        information.append(eyebrow, name, price, variantControls, button, disclosure);
+        details.append(gallery, information);
 
         renderMiniProducts(
             data.recommendations || [],
@@ -253,6 +258,7 @@ details.append(
             = !data.recommendations?.length;
 
         document.getElementById("product-panel").hidden = false;
+        document.getElementById("product-panel").scrollTop = 0;
 
         loadRecentlyViewed();
 
@@ -390,7 +396,7 @@ document.getElementById("login-form")
         if (data.status === "success") {
 
             document.getElementById("welcome-message")
-                .textContent = "Welcome, " + data.username;
+                .textContent = "Hello, " + data.username + ".";
 
             document.getElementById("account-button")
                 .textContent = data.username;
@@ -449,17 +455,35 @@ loadProducts();
 });
 
 
-document.getElementById("cart-content").addEventListener("click", function (event) {
+const checkoutView = document.getElementById("checkout-view");
+const checkoutContent = document.getElementById("checkout-content");
+document.getElementById("cart-content").addEventListener("click", async function(event) {
     const button = event.target.closest("#checkout-button");
-    if (!button) return;
-    const form = document.getElementById("checkout-form");
-    form.hidden = !form.hidden;
-    button.setAttribute("aria-expanded", String(!form.hidden));
-    if (!form.hidden) form.querySelector("input[name=full_name]").focus();
+    if (!button || button.disabled) return;
+    button.disabled = true;
+    try {
+        const response = await fetch("getCheckout.php", {cache: "no-store"});
+        if (!response.ok) throw new Error(await response.text());
+        checkoutContent.innerHTML = await response.text();
+        document.getElementById("close-cart").click();
+        document.getElementById("product-panel").hidden = true;
+        checkoutView.hidden = false;
+        checkoutView.scrollTop = 0;
+        document.getElementById("checkout-back").textContent = "← Back to bag";
+        checkoutContent.querySelector("input[name=email]").focus();
+    } catch (error) { alert(error.message || "Unable to open checkout."); }
+    finally { button.disabled = false; }
 });
-
-document.getElementById("cart-content")
-    .addEventListener("submit", async function (event) {
+document.getElementById("checkout-back").addEventListener("click", function() {
+    if (checkoutContent.querySelector("button[type=submit]:disabled")) return;
+    const confirmed = !!checkoutContent.querySelector(".checkout-confirmed");
+    checkoutView.hidden = true;
+    if (!confirmed) document.getElementById("cart-count").click();
+});
+checkoutContent.addEventListener("click", function(event) {
+    if (event.target.closest(".checkout-finish")) checkoutView.hidden = true;
+});
+checkoutContent.addEventListener("submit", async function(event) {
 
     const form = event.target.closest("#checkout-form");
     if (!form) return;
@@ -485,14 +509,18 @@ document.getElementById("cart-content")
             document.getElementById("cart-count")
                 .textContent = "Bag (0)";
 
-            document.getElementById("cart-content").innerHTML = `
-                <div class="order-confirmation">
-                    <h2>Thank you for your order!</h2>
+            document.getElementById("checkout-back").textContent = "← Return to collection";
+            checkoutContent.innerHTML = `
+                <div class="checkout-confirmed">
+                    <span class="checkout-check">✓</span>
+                    <p class="eyebrow">YOUR NEXT CHAPTER</p>
+                    <h1>Thank you for your order.</h1>
                     <p>Your order has been placed successfully.</p>
                     <p>Order reference: #${Number(data.order_id)}</p>
                     <p>Total: €${Number(data.total).toFixed(2)}</p>
-                </div>
-            `;
+                    <button type="button" class="checkout-finish">Continue shopping</button>
+                </div>`;
+            checkoutView.scrollTop = 0;
 
         } else {
 
@@ -633,6 +661,10 @@ document.addEventListener("click", async function (event) {
                 = data.message;
 
         } else if (data.status === "success") {
+
+            document.querySelectorAll(".catalogue-swatch").forEach(swatch => {
+                if (swatch.dataset.id === id) swatch.dataset.saved = String(data.saved);
+            });
 
             document.querySelectorAll(".wishlist-button").forEach(heart => {
 
@@ -988,7 +1020,7 @@ document.getElementById("profile-form")
                 .textContent = data.username;
 
             document.getElementById("welcome-message")
-                .textContent = "Welcome, " + data.username;
+                .textContent = "Hello, " + data.username + ".";
 
         }
 
@@ -1136,4 +1168,173 @@ document.querySelectorAll("[data-shop-tag]").forEach(button => {
 document.getElementById("brand-search").addEventListener("click", function () {
     shopLink.click();
     document.getElementById("search").focus();
+});
+
+const winterPhotos = document.querySelectorAll(".winter-photo");
+let winterPhotoIndex = 0;
+
+function changeWinterPhoto(direction) {
+    winterPhotoIndex =
+        (winterPhotoIndex + direction + winterPhotos.length)
+        % winterPhotos.length;
+
+    winterPhotos.forEach((photo, index) => {
+        photo.hidden = index !== winterPhotoIndex;
+    });
+
+    document.getElementById("winter-counter").textContent =
+        String(winterPhotoIndex + 1).padStart(2, "0") +
+        " / " +
+        String(winterPhotos.length).padStart(2, "0");
+}
+
+if (winterPhotos.length) {
+    document.getElementById("winter-prev").addEventListener("click", () => {
+        changeWinterPhoto(-1);
+    });
+
+    document.getElementById("winter-next").addEventListener("click", () => {
+        changeWinterPhoto(1);
+    });
+}
+
+const winterJournal = document.querySelector(".winter-journal");
+
+if (winterJournal && "IntersectionObserver" in window) {
+    winterJournal.classList.add("journal-animate");
+
+    const journalObserver = new IntersectionObserver((entries) => {
+        entries.forEach(entry => {
+            if (entry.isIntersecting) {
+                entry.target.classList.add("is-visible");
+                journalObserver.unobserve(entry.target);
+            }
+        });
+    }, {
+        threshold: 0.5
+    });
+
+    winterJournal.querySelectorAll(".journal-copy, .journal-image")
+        .forEach(element => journalObserver.observe(element));
+}
+
+document.querySelector(".journal-image")?.addEventListener("pointermove", function (event) {
+    if (event.pointerType === "mouse" && this.classList.contains("is-visible")) {
+        this.classList.add("is-explored");
+    }
+});
+
+document.getElementById("footer-account").addEventListener("click", () => {
+    document.getElementById("account-button").click();
+});
+
+document.getElementById("footer-orders").addEventListener("click", () => {
+    document.getElementById("account-button").click();
+
+    if (document.getElementById("logged-in-section").hidden) {
+        showAccountSection("login");
+    } else if (document.getElementById("orders-content").hidden) {
+        document.getElementById("orders-button").click();
+    }
+});
+
+document.getElementById("footer-bag").addEventListener("click", () => {
+    document.getElementById("cart-count").click();
+});
+
+document.getElementById("home-curated").addEventListener("click", function () {
+    document.getElementById("lookbooks-button").click();
+
+    document.querySelector("#lookbooks-section .lookbooks-intro")
+        .scrollIntoView({
+            behavior: "smooth",
+            block: "start"
+        });
+});
+
+document.getElementById("product-grid").addEventListener("click", function (event) {
+    const swatch = event.target.closest(".catalogue-swatch");
+    if (!swatch) return;
+    const card = swatch.closest(".product-card");
+    const heart = card.querySelector(".wishlist-button");
+    if (heart.disabled) return;
+    card.querySelectorAll(".catalogue-swatch").forEach(option => {
+        option.setAttribute("aria-pressed", String(option === swatch));
+    });
+    card.querySelectorAll(".view-product, .add-to-cart, .wishlist-button").forEach(element => {
+        element.dataset.id = swatch.dataset.id;
+    });
+    const image = card.querySelector(".product-image img");
+    image.src = swatch.dataset.image;
+    image.alt = swatch.dataset.name;
+    card.querySelector("h3").textContent = swatch.dataset.name;
+    card.querySelector(".price").textContent = "€" + swatch.dataset.price;
+    const saved = swatch.dataset.saved === "true";
+    heart.classList.toggle("saved", saved);
+    heart.textContent = saved ? "♥" : "♡";
+    heart.setAttribute("aria-pressed", String(saved));
+    heart.setAttribute("aria-label", "Save or unsave " + swatch.dataset.name);
+});
+
+ document.addEventListener("keydown", function (event) {
+    if (event.key === "Escape" && !document.getElementById("product-panel").hidden && document.getElementById("account-panel").hidden && document.getElementById("cart-panel").hidden) {
+        document.getElementById("close-product").click();
+    }
+});
+
+const bagPanel = document.getElementById("cart-panel");
+bagPanel.addEventListener("click", async function(event) {
+    if (event.target.closest(".bag-continue")) document.getElementById("close-cart").click();
+    if (event.target.closest("#bag-sign-in")) {
+        document.getElementById("close-cart").click();
+        document.getElementById("account-button").click();
+    }
+    const button = event.target.closest(".bag-adjust");
+    if (!button || button.disabled) return;
+    const controls = button.parentElement.querySelectorAll("button");
+    const states = Array.from(controls, b => b.disabled);
+    controls.forEach(b => b.disabled = true);
+    try {
+        const body = new URLSearchParams({id: button.dataset.id, delta: button.dataset.delta});
+        const response = await fetch("updateCartQuantity.php", {method:"POST", body});
+        const data = await response.json();
+        if (data.status !== "success") throw new Error(data.message || "Unable to update quantity.");
+        document.getElementById("cart-count").textContent = "Bag (" + data.count + ")";
+        document.getElementById("cart-count").click();
+    } catch (error) {
+        alert(error.message);
+        controls.forEach((b,i) => b.disabled = states[i]);
+    }
+});
+document.addEventListener("keydown", function(event) {
+    if (event.key === "Escape" && !bagPanel.hidden && document.getElementById("account-panel").hidden) document.getElementById("close-cart").click();
+});
+
+const clientPanel = document.getElementById("account-panel");
+const clientViews = ["profile-content", "orders-content", "wishlist-content", "saved-inspiration-content"].map(id => document.getElementById(id));
+const clientBack = document.getElementById("account-back");
+function resetClientViews() {
+    clientViews.forEach(view => { if (!view.hidden) view.hidden = true; });
+}
+function syncClientView() {
+    const active = clientViews.some(view => !view.hidden);
+    clientPanel.classList.toggle("account-subview", active);
+    if (clientBack.hidden !== !active) clientBack.hidden = !active;
+}
+new MutationObserver(syncClientView).observe(document.getElementById("logged-in-section"), {subtree:true, attributes:true, attributeFilter:["hidden"]});
+clientBack.addEventListener("click", resetClientViews);
+clientPanel.querySelectorAll(".account-menu button").forEach(button => button.addEventListener("click", resetClientViews, true));
+document.getElementById("logout-button").addEventListener("click", resetClientViews);
+document.getElementById("close-account").addEventListener("click", resetClientViews);
+clientPanel.querySelectorAll(".account-password-toggle").forEach(button => {
+    const field = button.previousElementSibling;
+    button.addEventListener("click", () => {
+        const visible = field.type === "password";
+        field.type = visible ? "text" : "password";
+        button.textContent = visible ? "Hide" : "Show";
+        button.setAttribute("aria-pressed", String(visible));
+    });
+});
+document.addEventListener("keydown", event => {
+    if (event.key === "Escape" && !clientPanel.hidden) document.getElementById("close-account").click();
 });
