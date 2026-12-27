@@ -2296,3 +2296,9 @@ body:has(#account-panel:not([hidden])) { overflow:hidden; }
     cursor: pointer;
     text-decoration: underline;
 }
+@media (prefers-reduced-motion: no-preference) {
+    .reveal-word {
+        opacity: var(--reveal-opacity, 1);
+    }
+}
+

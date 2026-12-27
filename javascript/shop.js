@@ -1338,3 +1338,89 @@ clientPanel.querySelectorAll(".account-password-toggle").forEach(button => {
 document.addEventListener("keydown", event => {
     if (event.key === "Escape" && !clientPanel.hidden) document.getElementById("close-account").click();
 });
+
+(() => {
+    document.querySelectorAll(".kc-philosophy h2, .journal-copy h2, [data-scroll-reveal]").forEach(heading => {
+
+    if (!heading || window.matchMedia(
+        "(prefers-reduced-motion: reduce)"
+    ).matches) return;
+
+    const walker = document.createTreeWalker(
+        heading,
+        NodeFilter.SHOW_TEXT
+    );
+
+    const nodes = [];
+
+    while (walker.nextNode()) {
+        nodes.push(walker.currentNode);
+    }
+
+    nodes.forEach(node => {
+        const fragment = document.createDocumentFragment();
+
+        node.textContent.split(/(\s+)/).forEach(word => {
+            if (!word) return;
+
+            if (/^\s+$/.test(word)) {
+                fragment.appendChild(document.createTextNode(word));
+            } else {
+                const span = document.createElement("span");
+                span.className = "reveal-word";
+                span.textContent = word;
+                fragment.appendChild(span);
+            }
+        });
+
+        node.replaceWith(fragment);
+    });
+
+    const words = heading.querySelectorAll(".reveal-word");
+
+    function revealText() {
+        if (!heading.getClientRects().length) return;
+
+        const rect = heading.getBoundingClientRect();
+
+        const progress = Math.max(0, Math.min(1,
+            (window.innerHeight * 0.9 - rect.top)
+            / (window.innerHeight * 0.45)
+        ));
+
+        words.forEach((word, index) => {
+            const amount = Math.max(0, Math.min(1,
+                progress * words.length - index
+            ));
+
+            word.style.setProperty(
+                "--reveal-opacity",
+                0.18 + amount * 0.82
+            );
+        });
+    }
+
+    let pending = false;
+
+    function updateReveal() {
+        if (pending) return;
+        pending = true;
+
+        requestAnimationFrame(() => {
+            revealText();
+            pending = false;
+        });
+    }
+
+    window.addEventListener("scroll", updateReveal, {
+        passive: true
+    });
+
+    window.addEventListener("resize", updateReveal);
+
+    document.addEventListener("click", updateReveal);
+
+    revealText();
+    });
+})();
+

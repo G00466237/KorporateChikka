@@ -9,6 +9,7 @@ $username = htmlspecialchars($_SESSION["username"] ?? "", ENT_QUOTES, "UTF-8");
 ?>
 <!DOCTYPE html>
 <html lang="en">
+    <link rel="stylesheet" href="lookbook-selector.css">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -484,5 +485,6 @@ $username = htmlspecialchars($_SESSION["username"] ?? "", ENT_QUOTES, "UTF-8");
 <script src="javascript/variants.js?v=<?php echo filemtime(__DIR__ . '/javascript/variants.js'); ?>"></script>
 <script src="javascript/shop.js?v=<?php echo filemtime(__DIR__ . '/javascript/shop.js'); ?>"></script>
 <script src="javascript/inspiration.js?v=<?php echo filemtime(__DIR__ . '/javascript/inspiration.js'); ?>"></script>
+<script src="lookbook-selector.js"></script>
 </body>
 </html>
