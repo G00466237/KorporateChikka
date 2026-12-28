@@ -2302,3 +2302,41 @@ body:has(#account-panel:not([hidden])) { overflow:hidden; }
     }
 }
 
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+
+    #inspiration-grid .inspiration-star {
+        transition: transform 0.3s ease;
+    }
+
+    #inspiration-grid .inspiration-star:hover {
+        transform: scale(1.15);
+    }
+}
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+
+    #inspiration-grid .inspiration-card img {
+        transition: transform 0.5s ease;
+    }
+
+    #inspiration-grid .inspiration-card:hover:not(:has(.inspiration-star:hover)) img {
+        transform: perspective(900px) rotateX(-5deg) translateY(-3px);
+    }
+}
+
+/* Homepage editorial spacing */
+
+#home-section .winter-journal {
+    padding-top: clamp(110px, 13vw, 260px);
+}
+
+#home-section .journal-copy {
+    padding-bottom: clamp(85px, 10vw, 200px);
+}
+
+#home-section .kc-philosophy {
+    padding-bottom: clamp(120px, 13vw, 260px);
+}
+
+body {
+    cursor: crosshair;
+}

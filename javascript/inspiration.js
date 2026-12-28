@@ -5,6 +5,62 @@
     let token = "";
     let items = [];
     let revision = 0;
+    // Decorative feedback only. Never change the save result or layout.
+    function sparkleSavedStar(button) {
+        if (!button || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+        const rect = button.getBoundingClientRect();
+        if (!rect.width || !rect.height || rect.bottom < 0 || rect.top > window.innerHeight) return;
+
+        const burst = document.createElement("span");
+        burst.setAttribute("aria-hidden", "true");
+        Object.assign(burst.style, {
+            position: "fixed",
+            left: (rect.left + rect.width / 2) + "px",
+            top: (rect.top + rect.height / 2) + "px",
+            width: "0",
+            height: "0",
+            pointerEvents: "none",
+            zIndex: "9999"
+        });
+
+        const particles = [
+            { x: -26, y: -25, size: 15, colour: "#252525", glyph: "✦" },
+            { x: 1, y: -40, size: 12, colour: "#A78A60", glyph: "✧" },
+            { x: 30, y: -21, size: 16, colour: "#252525", glyph: "✦" },
+            { x: 34, y: 13, size: 10, colour: "#A78A60", glyph: "✧" },
+            { x: -32, y: 15, size: 12, colour: "#A78A60", glyph: "✦" }
+        ];
+
+        document.body.append(burst);
+        // Cleanup is independent of the animation so interrupted bursts cannot linger.
+        window.setTimeout(() => burst.remove(), 750);
+
+        particles.forEach((particle, index) => {
+            const star = document.createElement("span");
+            star.textContent = particle.glyph;
+            Object.assign(star.style, {
+                position: "absolute",
+                left: "0",
+                top: "0",
+                color: particle.colour,
+                font: particle.size + "px/1 Georgia, serif",
+                opacity: "0",
+                pointerEvents: "none"
+            });
+            burst.append(star);
+            if (typeof star.animate !== "function") return;
+            star.animate([
+                { transform: "translate(-50%, -50%) scale(.25)", opacity: 0 },
+                { transform: "translate(" + (particle.x * .55) + "px, " + (particle.y * .55) + "px) scale(1)", opacity: 1, offset: .32 },
+                { transform: "translate(" + particle.x + "px, " + particle.y + "px) scale(.5)", opacity: 0 }
+            ], {
+                duration: 570,
+                delay: index * 20,
+                easing: "cubic-bezier(.16,.65,.3,1)",
+                fill: "both"
+            });
+        });
+    }
     function render(target, list) {
         target.replaceChildren();
         if (!list.length) target.textContent = "No inspiration saved yet.";
@@ -67,6 +123,15 @@
             if (data.status === "login_required") { document.getElementById("account-button").click(); showAccountSection("login"); return; }
             if (!response.ok || data.status !== "success") throw new Error();
             await refresh();
+
+            // refresh() replaces the button, so find its newly rendered saved state.
+            if (save === "1") {
+                const updated = Array.from(grid.querySelectorAll(".inspiration-star"))
+                    .find(star => star.dataset.inspirationId === id &&
+                        star.getAttribute("aria-pressed") === "true");
+                try { sparkleSavedStar(updated); }
+                catch (animationError) { console.debug("Save animation unavailable."); }
+            }
         } catch (error) { alert("Unable to update saved inspiration. Please try again."); }
         finally { button.disabled = false; }
     });
