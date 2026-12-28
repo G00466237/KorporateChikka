@@ -1,4 +1,3 @@
-
 <?php
 
 $host = "localhost:8889";

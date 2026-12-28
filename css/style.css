@@ -2139,8 +2139,8 @@ body:has(#product-panel:not([hidden])) { overflow: hidden; }
     height: auto;
     aspect-ratio: 3 / 4;
     max-height: 72vh;
-    object-fit: cover;
-    object-position: center top;
+ object-fit: contain;
+object-position: center;
     background: transparent;
 }
 #product-details .kc-gallery-thumbnails { justify-content: center; }
@@ -2337,6 +2337,3 @@ body:has(#account-panel:not([hidden])) { overflow:hidden; }
     padding-bottom: clamp(120px, 13vw, 260px);
 }
 
-body {
-    cursor: crosshair;
-}
