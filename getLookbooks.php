@@ -41,7 +41,7 @@ while ($bundle = $result->fetch_assoc()) {
     );
 
     echo "
-        <article class='lookbook-card'>
+        <article class='lookbook-card' data-bundle-id='$id'>
 
             <div class='lookbook-image'>
                 <img src='$image' alt='$name'>

@@ -1,15 +1,37 @@
-/* KorporateChikka: optional lookbook selector.
-   Uses the outfit cards already fetched by the existing shop.js. */
 (() => {
     'use strict';
 
-    function initialise() {
+   async function initialise() {
         const grid = document.getElementById('lookbooks-grid');
         const intro = document.querySelector('#lookbooks-section .inspiration-intro');
         if (!grid || !intro || document.getElementById('kc-look-selector')) return;
 
         let selector;
         let active = 2;
+
+        let editorial = [];
+
+try {
+    const response = await fetch("getEditorialLooks.php");
+
+    if (!response.ok) {
+        throw new Error("Unable to load editorial looks.");
+    }
+
+    const data = await response.json();
+
+    if (data.status !== "success") {
+        throw new Error("Unable to load editorial looks.");
+    }
+
+    editorial = data.looks;
+
+} catch (error) {
+    console.error(error);
+    return;
+}
+
+if (!editorial.length) return;
 
         function make(tag, className, content) {
             const element = document.createElement(tag);
@@ -40,28 +62,22 @@
 
             if (!cards.length) return;
 
-            // Editorial photographs are decorative, not catalogue product records.
-            // Product details and shoppable outfits still come from the fetched cards.
-            const editorial = [
-                { title: 'The Next Chapter', file: 'chapter.jpg', related: 'The Next Chapter' },
-                { title: 'First Impressions', file: 'impressions.jpg', related: 'First Impressions' },
-                { title: 'Quiet Authority', file: 'authority.jpg', related: 'Quiet Authority' },
-                { title: 'The Chocolate Edit', file: 'chocolate.jpg' },
-                { title: 'The Soft Statement', file: 'statement.jpg' },
-                { title: 'The Modern Muse', file: 'modern-muse.jpg' },
-                { title: 'Clean Lines', file: 'clean-lines.jpg' },
-                { title: 'Off-Duty Chic', file: 'off-duty.jpg' }
-            ];
-            const looks = editorial.map(item => {
-                const match = item.related && cards.find(card =>
-                    card.title.toLowerCase() === item.related.toLowerCase()
-                );
-                return {
-                    title: match ? match.title : item.title,
-                    src: 'images/selector/' + item.file,
-                    card: match ? match.card : null
-                };
-            });
+        
+          const looks = editorial.map(item => {
+
+    const match = item.bundle_id !== null
+        ? cards.find(card =>
+            Number(card.card.dataset.bundleId) === Number(item.bundle_id)
+        )
+        : null;
+
+    return {
+        title: match ? match.title : item.title,
+        src: item.image_url,
+        card: match ? match.card : null
+    };
+
+});
             active = Math.min(active, looks.length - 1);
 
             selector = make('section', 'kc-look-selector');

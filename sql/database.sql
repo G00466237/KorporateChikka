@@ -722,3 +722,31 @@ INSERT INTO product_images (product_id,image_url,sort_order) VALUES
 (66,'images/products/army-cotton-tote.jpg',0);
 
 COMMIT;
+
+CREATE TABLE IF NOT EXISTS editorial_looks (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    title VARCHAR(100) NOT NULL,
+    image_url VARCHAR(255) NOT NULL,
+    bundle_id INT NULL,
+    sort_order INT NOT NULL,
+    FOREIGN KEY (bundle_id)
+        REFERENCES bundles(id)
+        ON DELETE SET NULL
+) ENGINE=InnoDB;
+
+INSERT INTO editorial_looks
+(id, title, image_url, bundle_id, sort_order)
+VALUES
+(1, 'The Next Chapter', 'images/selector/chapter.jpg', 2, 1),
+(2, 'First Impressions', 'images/selector/impressions.jpg', 1, 2),
+(3, 'Quiet Authority', 'images/selector/authority.jpg', 3, 3),
+(4, 'The Chocolate Edit', 'images/selector/chocolate.jpg', NULL, 4),
+(5, 'The Soft Statement', 'images/selector/statement.jpg', NULL, 5),
+(6, 'The Modern Muse', 'images/selector/modern-muse.jpg', NULL, 6),
+(7, 'Clean Lines', 'images/selector/clean-lines.jpg', NULL, 7),
+(8, 'Off-Duty Chic', 'images/selector/off-duty.jpg', NULL, 8)
+ON DUPLICATE KEY UPDATE
+    title = VALUES(title),
+    image_url = VALUES(image_url),
+    bundle_id = VALUES(bundle_id),
+    sort_order = VALUES(sort_order);
